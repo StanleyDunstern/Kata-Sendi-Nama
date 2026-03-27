@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pengembaraan Kata Sendi Nama - ZepQuiz Style</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f0f8ff;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    h1 {
+      text-align: center;
+      margin: 20px;
+      color: #2c3e50;
+    }
+
+    .map-container {
+      position: relative;
+      width: 700px;
+      height: 400px;
+      margin: 20px;
+      border: 2px solid #3498db;
+      border-radius: 10px;
+      background: #d0e7ff;
+    }
+
+    /* Laluan interaktif (garis) */
+    svg {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+
+    .path-line {
+      stroke: #2980b9;
+      stroke-width: 4;
+      fill: none;
+      stroke-dasharray: 1000;
+      stroke-dashoffset: 1000;
+      transition: stroke-dashoffset 1s linear;
+    }
+
+    .station {
+      position: absolute;
+      width: 100px;
+      height: 100px;
+      background: #3498db;
+      color: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      cursor: pointer;
+      text-align: center;
+      padding: 5px;
+      transition: background 0.5s, transform 0.3s;
+    }
+
+    .station.visited {
+      background: #2ecc71;
+      transform: scale(1.2);
+    }
+
+    /* Posisi stesen */
+    #station1 { top: 50px; left: 50px; }
+    #station2 { top: 50px; right: 50px; }
+    #station3 { top: 250px; left: 50px; }
+    #station4 { top: 250px; right: 50px; }
+    #station5 { top: 150px; left: 300px; }
+
+    .popup {
+      display: none;
+      position: absolute;
+      top: 110%;
+      left: 50%;
+      transform: translateX(-50%);
+      background: white;
+      color: #333;
+      padding: 10px;
+      border: 2px solid #3498db;
+      border-radius: 8px;
+      width: 200px;
+      z-index: 10;
+    }
+
+    #avatar {
+      position: absolute;
+      width: 40px;
+      height: 40px;
+      background: #e74c3c;
+      border-radius: 50%;
+      top: 300px;
+      left: 10px;
+      transition: top 1s ease, left 1s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-weight: bold;
+      z-index: 5;
+    }
+
+    .quiz-section {
+      display: none;
+      margin: 30px;
+      text-align: center;
+    }
+
+    .quiz-section button {
+      background: #2ecc71;
+      color: white;
+      padding: 10px 20px;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      margin-top: 10px;
+    }
+
+    .quiz-question {
+      margin-bottom: 15px;
+    }
+
+    .hidden {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <h1>Pengembaraan Kata Sendi Nama - ZepQuiz Style</h1>
+
+  <div class="map-container">
+    <svg>
+      <line id="path1" class="path-line" x1="100" y1="100" x2="600" y2="100"/>
+      <line id="path2" class="path-line" x1="600" y1="100" x2="100" y2="300"/>
+      <line id="path3" class="path-line" x1="100" y1="300" x2="600" y2="300"/>
+      <line id="path4" class="path-line" x1="600" y1="300" x2="350" y2="200"/>
+    </svg>
+
+    <div id="station1" class="station" data-id="1">
+      Dari
+      <div class="popup">
+        <p><strong>Nota:</strong> "Dari" menunjukkan permulaan sesuatu tempat atau masa.</p>
+        <p><em>Contoh:</em> Dia datang dari Kuala Lumpur.</p>
+      </div>
+    </div>
+    <div id="station2" class="station" data-id="2">
+      Daripada
+      <div class="popup">
+        <p><strong>Nota:</strong> "Daripada" menunjukkan sumber atau asal sesuatu.</p>
+        <p><em>Contoh:</em> Hadiah itu daripada guru kelas.</p>
+      </div>
+    </div>
+    <div id="station3" class="station" data-id="3">
+      Ke
+      <div class="popup">
+        <p><strong>Nota:</strong> "Ke" menunjukkan arah atau tujuan.</p>
+        <p><em>Contoh:</em> Dia pergi ke sekolah.</p>
+      </div>
+    </div>
+    <div id="station4" class="station" data-id="4">
+      Kepada
+      <div class="popup">
+        <p><strong>Nota:</strong> "Kepada" menunjukkan penerima.</p>
+        <p><em>Contoh:</em> Surat itu ditulis kepada ayah.</p>
+      </div>
+    </div>
+    <div id="station5" class="station" data-id="5">
+      Di
+      <div class="popup">
+        <p><strong>Nota:</strong> "Di" menunjukkan tempat atau lokasi.</p>
+        <p><em>Contoh:</em> Buku itu berada di atas meja.</p>
+      </div>
+    </div>
+
+    <div id="avatar">🧑</div>
+  </div>
+
+  <div class="quiz-section">
+    <h2>Kuiz Interaktif</h2>
+    <div id="quiz-container">
+      <div class="quiz-question">
+        <p>1. Pilih ayat yang betul menggunakan "Dari":</p>
+        <button data-answer="correct">Saya datang dari Johor.</button>
+        <button data-answer="wrong">Saya pergi ke Johor.</button>
+      </div>
+      <div class="quiz-question hidden">
+        <p>2. Pilih ayat yang betul menggunakan "Ke":</p>
+        <button data-answer="wrong">Dia datang ke rumah.</button>
+        <button data-answer="correct">Dia pergi ke rumah.</button>
+      </div>
+      <div class="quiz-question hidden">
+        <p>3. Pilih ayat yang betul menggunakan "Kepada":</p>
+        <button data-answer="correct">Surat itu ditulis kepada guru.</button>
+        <button data-answer="wrong">Surat itu ditulis dari guru.</button>
+      </div>
+    </div>
+    <p id="quiz-result"></p>
+  </div>
+
+  <script>
+    const avatar = document.getElementById('avatar');
+    const stations = document.querySelectorAll('.station');
+    let visitedStations = new Set();
+    const paths = [
+      document.getElementById('path1'),
+      document.getElementById('path2'),
+      document.getElementById('path3'),
+      document.getElementById('path4')
+    ];
+
+    stations.forEach((station, index) => {
+      station.addEventListener('click', () => {
+        const rect = station.getBoundingClientRect();
+        const containerRect = station.parentElement.getBoundingClientRect();
+        const topPos = rect.top - containerRect.top + rect.height/2 - 20;
+        const leftPos = rect.left - containerRect.left + rect.width/2 - 20;
+
+        // Gerakkan avatar
+        avatar.style.top = topPos + 'px';
+        avatar.style.left = leftPos + 'px';
+
+        // Tandakan stesen sebagai dilawati
+        station.classList.add('visited');
+
+        // Animasi laluan
+        if(index < paths.length) {
+          paths[index].style.strokeDashoffset = '0';
+        }
+
+        // Pop-up selepas animasi selesai
+        setTimeout(() => {
+          document.querySelectorAll('.popup').forEach(p => p.style.display = 'none');
+          station.querySelector('.popup').style.display = 'block';
+        }, 1000);
+
+        visitedStations.add(station.dataset.id);
+
+        // Jika semua stesen dah lawat, tunjuk kuiz
+        if (visitedStations.size === stations.length) {
+          setTimeout(() => {
+            document.querySelector('.quiz-section').style.display = 'block';
+            document.querySelectorAll('.popup').forEach(p => p.style.display = 'none');
+          }, 1200);
+        }
+      });
+    });
+
+    // Kuiz interaktif
+    const quizQuestions = document.querySelectorAll('.quiz-question');
+    const quizResult = document.getElementById('quiz-result');
+
+    quizQuestions.forEach((q, index) => {
+      q.querySelectorAll('button').forEach(btn => {
+        btn.addEventListener('click', () => {
+          if(btn.dataset.answer === 'correct') {
+            quizResult.textContent = "Betul!";
+          } else {
+            quizResult.textContent = "Salah, cuba lagi.";
+          }
+
+          // Pergi ke soalan seterusnya
+          q.classList.add('hidden');
+          if(index + 1 < quizQuestions.length) {
+            quizQuestions[index + 1].classList.remove('hidden');
+          } else {
+            quizResult.textContent = "Tahniah! Anda telah selesai kuiz.";
+          }
+        });
+      });
+    });
+  </script>
+</body>
+</html>
